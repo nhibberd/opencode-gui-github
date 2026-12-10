@@ -19,11 +19,15 @@ export const PullRequest = Schema.Struct({
 
 export type PullRequest = typeof PullRequest.Type
 
+export const PullRequestUrl = Schema.String.check(Schema.makeFilter(
+  (value) => /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/[1-9]\d*$/.test(value),
+))
+
 export const GitHub = Ipc.define({
-  id: "opencode-gui-github.pr",
+  id: "opencode-gui-github.pr.v3",
   methods: {
     current: {
-      input: Schema.String.check(Schema.isMinLength(1)),
+      input: PullRequestUrl,
       output: Schema.NullOr(PullRequest),
     },
   },

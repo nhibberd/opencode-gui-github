@@ -3,10 +3,11 @@
   "version": "0.1.0",
   "description": "A clickable GitHub pull request status pill for OpenCode Desktop",
   "type": "module",
+  "license": "MIT",
   "exports": {
     "./gui-experimental": "./dist/gui-experimental.cjs"
   },
-  "files": ["dist", "README.md"],
+  "files": ["dist", "README.md", "LICENSE"],
   "scripts": {
     "build": "vite build",
     "dev": "vite build --watch",

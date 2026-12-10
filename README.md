@@ -39,10 +39,11 @@ OpenCode reloads plugins when configuration changes. For local development, `npm
 
 ## Behaviour and limits
 
-- Looks up the current branch's PR using `gh pr view` in the session's workspace, including worktrees. PR selection follows GitHub CLI behaviour.
-- Refreshes when a session becomes active or its directory changes, then every 30 seconds. Branch switches and GitHub status changes appear at the next refresh.
+- Shows the latest full `https://github.com/owner/repo/pull/123` URL in the session's user messages, assistant text, completed tool output, or shell output. Scans history newest first, including older pages; ignores reasoning and tool inputs. The last link wins when a message mentions several PRs, so an unrelated PR link can change the selection.
+- Only PRs linked in the session count. The checkout's current branch is never used, because shared checkouts and reused worktrees are often on a branch from other work. A session with no PR link shows no pill. Public GitHub URLs only.
+- Refreshes when a session becomes active, then every 30 seconds. New PR links and GitHub status changes appear at the next refresh.
 - Only the active session polls; requests stop when it is hidden or the plugin unloads. Requests time out after 15 seconds.
-- Local desktop sessions only. Remote server directories are not read on your computer.
+- Works for local and remote sessions, using your desktop's GitHub CLI login. Remote server directories are never read on your computer.
 - No server plugin, TUI extension, extra token storage, or changes to your repositories.
 - Lookup failures hide the pill and log a warning in the desktop developer console. Check `gh auth status` and the desktop app's `PATH` if it does not appear.
 - The GUI API is experimental; OpenCode updates may require a compatible plugin update.
@@ -54,3 +55,7 @@ npm test
 npm run typecheck
 npm run build
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE). Not affiliated with OpenCode or GitHub.

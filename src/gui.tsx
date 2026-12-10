@@ -1,7 +1,8 @@
 import { createEffect, createSignal, onCleanup, Show } from "solid-js"
 import { Plugin, Slot, usePlugin, type SlotMap } from "@opencode/plugin/gui"
 import { GitHub, pullStatus, type PullRequest } from "./contract.ts"
-import { currentPullRequest } from "./github.ts"
+import { pullRequest } from "./github.ts"
+import { sessionPullRequestUrl } from "./history.ts"
 
 const colors = {
   open: { color: "#79b8ff", background: "#152d48" },
@@ -15,20 +16,23 @@ function PullPill(props: SlotMap["session.header"]) {
   const [pull, setPull] = createSignal<PullRequest | null>(null)
 
   createEffect(() => {
-    const directory = props.active && props.session.server.local && props.session.directory
+    const session = props.session
+    const active = props.active
+    const sessionID = session.id
     setPull(null)
-    if (!directory) return
+    if (!active) return
 
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
     const refresh = async () => {
       try {
-        const next = await ctx.main(GitHub).current(directory, { signal: controller.signal })
+        const url = await sessionPullRequestUrl(session.server.client.message, sessionID, controller.signal)
+        const next = url ? await ctx.main(GitHub).current(url, { signal: controller.signal }) : null
         if (!controller.signal.aborted) setPull(next)
       } catch (error) {
         if (!controller.signal.aborted) {
           setPull(null)
-          console.warn("[opencode-gui-github] PR lookup failed", error)
+          console.warn("[opencode-gui-github] PR lookup failed", error, error instanceof Error ? error.stack : "")
         }
       } finally {
         if (!controller.signal.aborted) timer = setTimeout(refresh, 30_000)
@@ -83,7 +87,7 @@ export default Plugin.define({
   },
   main(ctx) {
     ctx.provide(GitHub, {
-      current: (directory, caller) => currentPullRequest(directory, caller.signal),
+      current: (url, caller) => pullRequest(url, caller.signal),
     })
   },
 })
